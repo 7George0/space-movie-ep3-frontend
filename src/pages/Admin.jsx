@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { subirImagen } from "../services/imagenesService";
+
 
 import {
   listarPeliculasAdmin,
@@ -94,8 +96,14 @@ function AdminPage() {
   const [errorUsuarios, setErrorUsuarios] = useState("");
   const [mensajeUsuarios, setMensajeUsuarios] = useState("");
 
+  const [subiendoPoster, setSubiendoPoster] = useState(false);
+
   const [formulario, setFormulario] = useState(formularioInicial);
   const [peliculaEditando, setPeliculaEditando] = useState(null);
+
+  const [archivoPoster, setArchivoPoster] = useState(null);
+  const [vistaPreviaPoster, setVistaPreviaPoster] = useState("");
+  const [errorPoster, setErrorPoster] = useState("");
 
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -184,15 +192,96 @@ function AdminPage() {
     }));
   }
 
+  function seleccionarImagen(evento) {
+    const archivo = evento.target.files?.[0];
+
+    setErrorPoster("");
+
+    if (!archivo) {
+      setArchivoPoster(null);
+      setVistaPreviaPoster("");
+      return;
+    }
+
+    const formatos = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!formatos.includes(archivo.type)) {
+      setErrorPoster("Selecciona una imagen JPG, PNG o WebP.");
+      evento.target.value = "";
+      return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+      setErrorPoster("La imagen no debe superar los 5 MB.");
+      evento.target.value = "";
+      return;
+    }
+
+    setArchivoPoster(archivo);
+
+    const lector = new FileReader();
+
+    lector.onload = () => {
+      setVistaPreviaPoster(String(lector.result || ""));
+    };
+
+    lector.onerror = () => {
+      setErrorPoster("No se pudo leer la imagen.");
+      setArchivoPoster(null);
+      setVistaPreviaPoster("");
+    };
+
+    lector.readAsDataURL(archivo);
+  }
+
+  async function subirPosterSeleccionado() {
+    if (!archivoPoster || subiendoPoster) return;
+
+    setErrorPoster("");
+    setSubiendoPoster(true);
+
+    try {
+      const url = await subirImagen(archivoPoster, token);
+
+      setFormulario((actual) => ({
+        ...actual,
+        poster: url
+      }));
+
+      setArchivoPoster(null);
+      setVistaPreviaPoster(url);
+      setError("");
+    } catch (error) {
+      setErrorPoster(
+        error.message || "No se pudo subir la imagen."
+      );
+    } finally {
+      setSubiendoPoster(false);
+    }
+  }
+
   function limpiarFormulario() {
     setFormulario(formularioInicial);
     setPeliculaEditando(null);
     setError("");
     setMensaje("");
+
+    setArchivoPoster(null);
+    setVistaPreviaPoster("");
+    setErrorPoster("");
   }
 
   function prepararEdicion(pelicula) {
     setPeliculaEditando(pelicula.id);
+
+    setArchivoPoster(null);
+    setVistaPreviaPoster("");
+    setErrorPoster("");
+
 
     setFormulario({
       poster: pelicula.poster || "",
@@ -244,6 +333,13 @@ function AdminPage() {
 
     if (!token) {
       setError("No se encontró la sesión. Inicia sesión nuevamente.");
+      return;
+    }
+
+    if (archivoPoster) {
+      setError(
+        "Primero debemos subir la imagen a ImgBB para obtener su URL."
+      );
       return;
     }
 
@@ -513,9 +609,61 @@ function AdminPage() {
                   value={formulario.poster}
                   onChange={cambiarCampo}
                   maxLength={500}
-                  required
+                  required={!archivoPoster}
                 />
               </label>
+
+              <div>
+                <label htmlFor="archivoPoster">
+                  Seleccionar póster desde el computador
+                </label>
+
+                <input
+                  id="archivoPoster"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={seleccionarImagen}
+                  style={estilos.input}
+                />
+                <button
+                  type="button"
+                  onClick={subirPosterSeleccionado}
+                  disabled={!archivoPoster || subiendoPoster}
+                  style={{
+                    ...estilos.boton,
+                    background: "#6845c5",
+                    color: "white",
+                    marginTop: "10px"
+                  }}
+                >
+                  {subiendoPoster ? "Subiendo..." : "Subir imagen"}
+                </button>
+
+                {errorPoster && (
+                  <p style={{ color: "#ff7777" }}>
+                    {errorPoster}
+                  </p>
+                )}
+
+                {vistaPreviaPoster && (
+                  <div style={{ marginTop: "12px" }}>
+                    <p>Vista previa del póster:</p>
+
+                  <img
+                    src={vistaPreviaPoster}
+                    alt="Vista previa del póster"
+                    style={{
+                      width: "150px",
+                      borderRadius: "8px"
+                    }}
+                  />
+
+                  <p style={{ color: "#aaa" }}>
+                    Imagen seleccionada, pendiente de subir a ImgBB.
+                  </p>
+                </div>
+              )}
+            </div>
 
               <label>
                 Año *
