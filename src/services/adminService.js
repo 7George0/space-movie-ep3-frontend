@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = `${import.meta.env.VITE_API_URL.replace(/\/$/, "")}/api/v1`;
 
 // Procesa respuestas del backend y gestiona errores.
 async function solicitar(url, opciones = {}) {
