@@ -6,6 +6,15 @@ const AuthContext = createContext(null);
 const TOKEN_KEY = "spaceMovieToken";
 const USER_KEY = "spaceMovieUsuario";
 
+function tokenVigente(token) {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    return payload.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(
     () => localStorage.getItem(TOKEN_KEY)
