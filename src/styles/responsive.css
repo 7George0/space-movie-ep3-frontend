@@ -1,0 +1,63 @@
+/* ===== Header ===== */
+.site-header .navbar-nav {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .site-header .navbar {
+    justify-content: center;
+    row-gap: 0.5rem;
+  }
+
+  .site-header .navbar-nav {
+    justify-content: center;
+    column-gap: 1rem !important;
+  }
+
+  /* El texto "Administrador (correo)" se recorta con "…" */
+  .site-header .nav-link {
+    max-width: 70vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ===== Tarjetas de películas ===== */
+.name {
+  font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+}
+
+/* En pantallas táctiles no hay hover: se muestra siempre la información */
+@media (hover: none) {
+  .movie-card .card-content {
+    opacity: 1;
+  }
+}
+
+/* Tarjetas más pequeñas en celular: dos columnas en vez de una */
+@media (max-width: 480px) {
+  .movie-cards {
+    grid-template-columns: repeat(2, 1fr);
+    grid-gap: 12px;
+  }
+  .movies-page {
+    padding: 24px 4%;
+  }
+}
+
+/* ===== Altura de pantalla en celulares (barra del navegador) ===== */
+.movies-page,
+.auth-page {
+  min-height: 100dvh;
+}
+
+/* ===== Imágenes y texto ===== */
+img {
+  max-width: 100%;
+}
+
+.movie-summary {
+  max-width: 100%;
+}
