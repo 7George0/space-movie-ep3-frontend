@@ -13,6 +13,12 @@ async function solicitar(url, opciones = {}) {
     datos = texto;
   }
 
+  if (respuesta.status === 401) {
+  localStorage.removeItem("spaceMovieToken");
+  localStorage.removeItem("spaceMovieUsuario");
+  window.location.href = "/login";
+  }
+
   if (!respuesta.ok) {
     const mensaje =
       datos?.message ||
