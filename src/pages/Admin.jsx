@@ -37,7 +37,7 @@ const estilos = {
     minHeight: "100vh",
     background: "#101018",
     color: "#ffffff",
-    padding: "35px",
+    padding: "clamp(12px, 4vw, 35px)",
     fontFamily: "Arial, sans-serif",
   },
   panel: {
@@ -46,7 +46,7 @@ const estilos = {
   },
   tarjeta: {
     background: "#1b1b27",
-    padding: "25px",
+    padding: "clamp(14px, 3vw, 25px)",
     borderRadius: "12px",
     marginBottom: "25px",
   },
@@ -586,7 +586,7 @@ function AdminPage() {
           <form onSubmit={guardarPelicula}>
             <div style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(230px, 100%), 1fr))",
               gap: "18px",
             }}>
               <label>
@@ -1012,6 +1012,7 @@ function AdminPage() {
 
               <div style={{
                 display: "flex",
+                flexWrap: "wrap",
                 gap: "10px",
                 marginTop: "20px",
               }}>
